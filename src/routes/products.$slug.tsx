@@ -4,18 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { StorefrontLayout } from "@/components/storefront-layout";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart-context";
-import { useAuth } from "@/lib/auth-context";
 import { formatCurrency } from "@/lib/format";
 import { Smartphone, ShoppingCart, Check, Zap } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 export const Route = createFileRoute("/products/$slug")({ component: ProductDetail });
 
 function ProductDetail() {
   const { slug } = Route.useParams();
   const { addItem } = useCart();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
 
@@ -33,7 +30,6 @@ function ProductDetail() {
   });
 
   const buyNow = () => {
-    if (!user) { toast.error("Please sign in to order"); navigate({ to: "/login" }); return; }
     if (!product) return;
     navigate({ to: "/checkout", search: { product: product.slug, qty } });
   };
