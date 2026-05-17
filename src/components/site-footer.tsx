@@ -41,7 +41,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Techova. Built for the SE Economics project.
+        © {new Date().getFullYear()} Techova. Build of Muhammad Mohsin Nehan.
       </div>
     </footer>
   );
