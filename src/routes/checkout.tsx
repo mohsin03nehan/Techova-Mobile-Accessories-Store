@@ -42,6 +42,7 @@ function Checkout() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ shipping_name: "", shipping_phone: "", shipping_address: "", shipping_city: "", notes: "" });
   const [submitting, setSubmitting] = useState(false);
+  const [placed, setPlaced] = useState(false);
 
   const { data: directProduct, isLoading: productLoading } = useQuery({
     enabled: !!productSlug,
@@ -126,8 +127,21 @@ function Checkout() {
     if (!directProduct && user) await clear();
     setSubmitting(false);
     toast.success("Order placed! We'll deliver and collect cash.");
-    navigate({ to: "/orders" });
+    if (user) navigate({ to: "/orders" });
+    else setPlaced(true);
   };
+
+  if (placed) {
+    return (
+      <StorefrontLayout>
+        <div className="container mx-auto max-w-md px-4 py-20 text-center">
+          <h1 className="font-display text-3xl font-bold">Order placed</h1>
+          <p className="mt-3 text-muted-foreground">Thank you. We'll contact you for cash on delivery.</p>
+          <Button asChild className="mt-6"><Link to="/products">Continue shopping</Link></Button>
+        </div>
+      </StorefrontLayout>
+    );
+  }
 
   return (
     <StorefrontLayout>
