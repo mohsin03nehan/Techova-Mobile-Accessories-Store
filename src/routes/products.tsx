@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,9 +19,12 @@ export const Route = createFileRoute("/products")({
 });
 
 function ProductsPage() {
+  const location = useLocation();
   const { category, q } = Route.useSearch();
   const navigate = useNavigate();
   const [search, setSearch] = useState(q ?? "");
+
+  if (location.pathname !== "/products") return <Outlet />;
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
