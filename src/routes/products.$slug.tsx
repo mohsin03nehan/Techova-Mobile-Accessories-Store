@@ -92,11 +92,19 @@ function ProductDetail() {
               </div>
               <Button
                 size="lg"
+                variant="outline"
                 disabled={product.stock === 0}
                 onClick={() => addItem(product.id, qty)}
-                className="gradient-hero text-primary-foreground shadow-glow"
               >
                 <ShoppingCart className="mr-2 h-4 w-4" /> Add to cart
+              </Button>
+              <Button
+                size="lg"
+                disabled={product.stock === 0 || buying}
+                onClick={buyNow}
+                className="gradient-hero text-primary-foreground shadow-glow"
+              >
+                <Zap className="mr-2 h-4 w-4" /> {buying ? "Preparing..." : "Buy now"}
               </Button>
             </div>
 
