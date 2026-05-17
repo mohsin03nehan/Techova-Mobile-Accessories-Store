@@ -18,7 +18,11 @@ type CheckoutSearch = { product?: string; qty?: number };
 export const Route = createFileRoute("/checkout")({
   validateSearch: (s: Record<string, unknown>): CheckoutSearch => ({
     product: typeof s.product === "string" ? s.product : undefined,
-    qty: typeof s.qty === "number" && s.qty > 0 ? Math.floor(s.qty) : 1,
+    qty: typeof s.qty === "number" && s.qty > 0
+      ? Math.floor(s.qty)
+      : typeof s.qty === "string" && Number(s.qty) > 0
+        ? Math.floor(Number(s.qty))
+        : 1,
   }),
   component: Checkout,
 });
