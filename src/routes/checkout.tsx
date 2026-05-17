@@ -3,6 +3,7 @@ import { StorefrontLayout } from "@/components/storefront-layout";
 import { useCart } from "@/lib/cart-context";
 import { useAuth } from "@/lib/auth-context";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,7 +13,15 @@ import { formatCurrency } from "@/lib/format";
 import { toast } from "sonner";
 import { z } from "zod";
 
-export const Route = createFileRoute("/checkout")({ component: Checkout });
+type CheckoutSearch = { product?: string; qty?: number };
+
+export const Route = createFileRoute("/checkout")({
+  validateSearch: (s: Record<string, unknown>): CheckoutSearch => ({
+    product: typeof s.product === "string" ? s.product : undefined,
+    qty: typeof s.qty === "number" && s.qty > 0 ? Math.floor(s.qty) : 1,
+  }),
+  component: Checkout,
+});
 
 const schema = z.object({
   shipping_name: z.string().trim().min(2).max(100),
@@ -25,9 +34,30 @@ const schema = z.object({
 function Checkout() {
   const { items, total, clear } = useCart();
   const { user } = useAuth();
+  const { product: productSlug, qty = 1 } = Route.useSearch();
   const navigate = useNavigate();
   const [form, setForm] = useState({ shipping_name: "", shipping_phone: "", shipping_address: "", shipping_city: "", notes: "" });
   const [submitting, setSubmitting] = useState(false);
+
+  const { data: directProduct, isLoading: productLoading } = useQuery({
+    enabled: !!productSlug,
+    queryKey: ["checkout-product", productSlug],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id,name,slug,price,image_url,stock")
+        .eq("slug", productSlug)
+        .eq("is_active", true)
+        .maybeSingle();
+      if (error) throw error;
+      return data ? { ...data, price: Number(data.price) } : null;
+    },
+  });
+
+  const checkoutItems = directProduct
+    ? [{ id: directProduct.id, product_id: directProduct.id, quantity: qty, product: directProduct }]
+    : items;
+  const checkoutTotal = directProduct ? directProduct.price * qty : total;
 
   useEffect(() => {
     if (!user) return;
@@ -57,14 +87,16 @@ function Checkout() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (items.length === 0) { toast.error("Cart is empty"); return; }
+    if (productSlug && productLoading) { toast.error("Product is still loading"); return; }
+    if (productSlug && !directProduct) { toast.error("Selected product was not found"); return; }
+    if (checkoutItems.length === 0) { toast.error("Please choose a product first"); return; }
     const parsed = schema.safeParse(form);
     if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
 
     setSubmitting(true);
     const { data: order, error } = await supabase.from("orders").insert({
       user_id: user.id,
-      total_amount: total,
+      total_amount: checkoutTotal,
       shipping_name: parsed.data.shipping_name,
       shipping_phone: parsed.data.shipping_phone,
       shipping_address: parsed.data.shipping_address,
@@ -75,7 +107,7 @@ function Checkout() {
 
     if (error || !order) { setSubmitting(false); toast.error(error?.message ?? "Failed to place order"); return; }
 
-    const orderItems = items.map((i) => ({
+    const orderItems = checkoutItems.map((i) => ({
       order_id: order.id,
       product_id: i.product_id,
       product_name: i.product.name,
@@ -86,7 +118,7 @@ function Checkout() {
     if (oiErr) { setSubmitting(false); toast.error(oiErr.message); return; }
 
     // Decrement stock (best-effort, RLS would prevent it for customers; we skip — admin updates inventory)
-    await clear();
+    if (!directProduct) await clear();
     setSubmitting(false);
     toast.success("Order placed! We'll deliver and collect cash.");
     navigate({ to: "/orders" });
@@ -128,7 +160,8 @@ function Checkout() {
           <aside className="h-fit rounded-2xl border border-border/60 gradient-card p-6">
             <h2 className="font-display text-xl font-semibold">Order summary</h2>
             <ul className="mt-4 space-y-2 text-sm">
-              {items.map((i) => (
+              {productLoading && <li className="text-muted-foreground">Loading selected product...</li>}
+              {checkoutItems.map((i) => (
                 <li key={i.id} className="flex justify-between">
                   <span className="text-muted-foreground">{i.product.name} × {i.quantity}</span>
                   <span>{formatCurrency(i.product.price * i.quantity)}</span>
@@ -136,9 +169,9 @@ function Checkout() {
               ))}
             </ul>
             <div className="mt-4 flex justify-between border-t border-border/60 pt-4 text-lg font-semibold">
-              <span>Total</span><span>{formatCurrency(total)}</span>
+              <span>Total</span><span>{formatCurrency(checkoutTotal)}</span>
             </div>
-            <Button type="submit" disabled={submitting || items.length === 0} className="mt-6 w-full gradient-hero text-primary-foreground shadow-glow">
+            <Button type="submit" disabled={submitting || productLoading || checkoutItems.length === 0} className="mt-6 w-full gradient-hero text-primary-foreground shadow-glow">
               {submitting ? "Placing order..." : "Place order (COD)"}
             </Button>
           </aside>
