@@ -62,6 +62,7 @@ function Checkout() {
     ? [{ id: directProduct.id, product_id: directProduct.id, quantity: qty, product: directProduct }]
     : items;
   const checkoutTotal = directProduct ? directProduct.price * qty : total;
+  const isDirectCheckout = !!productSlug;
 
   useEffect(() => {
     if (!user) return;
@@ -77,7 +78,7 @@ function Checkout() {
       });
   }, [user]);
 
-  if (!user) {
+  if (!user && !isDirectCheckout) {
     return (
       <StorefrontLayout>
         <div className="container mx-auto max-w-md px-4 py-20 text-center">
@@ -99,7 +100,7 @@ function Checkout() {
 
     setSubmitting(true);
     const { data: order, error } = await supabase.from("orders").insert({
-      user_id: user.id,
+      user_id: user?.id ?? null,
       total_amount: checkoutTotal,
       shipping_name: parsed.data.shipping_name,
       shipping_phone: parsed.data.shipping_phone,
@@ -122,7 +123,7 @@ function Checkout() {
     if (oiErr) { setSubmitting(false); toast.error(oiErr.message); return; }
 
     // Decrement stock (best-effort, RLS would prevent it for customers; we skip — admin updates inventory)
-    if (!directProduct) await clear();
+    if (!directProduct && user) await clear();
     setSubmitting(false);
     toast.success("Order placed! We'll deliver and collect cash.");
     navigate({ to: "/orders" });
