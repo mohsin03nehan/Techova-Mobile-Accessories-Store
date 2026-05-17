@@ -21,7 +21,7 @@ export function AdminOrders() {
   });
 
   const updateStatus = async (id: string, status: string) => {
-    const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+    const { error } = await supabase.from("orders").update({ status: status as typeof statuses[number] }).eq("id", id);
     if (error) { toast.error(error.message); return; }
     toast.success("Status updated");
     qc.invalidateQueries({ queryKey: ["admin-orders"] });
