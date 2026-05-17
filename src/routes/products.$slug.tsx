@@ -1,19 +1,34 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { StorefrontLayout } from "@/components/storefront-layout";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart-context";
+import { useAuth } from "@/lib/auth-context";
 import { formatCurrency } from "@/lib/format";
-import { Smartphone, ShoppingCart, Check } from "lucide-react";
+import { Smartphone, ShoppingCart, Check, Zap } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/products/$slug")({ component: ProductDetail });
 
 function ProductDetail() {
   const { slug } = Route.useParams();
-  const { addItem } = useCart();
+  const { addItem, clear } = useCart();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [qty, setQty] = useState(1);
+  const [buying, setBuying] = useState(false);
+
+  const buyNow = async () => {
+    if (!user) { toast.error("Please sign in to order"); navigate({ to: "/login" }); return; }
+    if (!product) return;
+    setBuying(true);
+    await clear();
+    await addItem(product.id, qty);
+    setBuying(false);
+    navigate({ to: "/checkout" });
+  };
 
   const { data: product, isLoading } = useQuery({
     queryKey: ["product", slug],
@@ -77,11 +92,19 @@ function ProductDetail() {
               </div>
               <Button
                 size="lg"
+                variant="outline"
                 disabled={product.stock === 0}
                 onClick={() => addItem(product.id, qty)}
-                className="gradient-hero text-primary-foreground shadow-glow"
               >
                 <ShoppingCart className="mr-2 h-4 w-4" /> Add to cart
+              </Button>
+              <Button
+                size="lg"
+                disabled={product.stock === 0 || buying}
+                onClick={buyNow}
+                className="gradient-hero text-primary-foreground shadow-glow"
+              >
+                <Zap className="mr-2 h-4 w-4" /> {buying ? "Preparing..." : "Buy now"}
               </Button>
             </div>
 
