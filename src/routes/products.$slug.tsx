@@ -14,8 +14,21 @@ export const Route = createFileRoute("/products/$slug")({ component: ProductDeta
 
 function ProductDetail() {
   const { slug } = Route.useParams();
-  const { addItem } = useCart();
+  const { addItem, clear } = useCart();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [qty, setQty] = useState(1);
+  const [buying, setBuying] = useState(false);
+
+  const buyNow = async () => {
+    if (!user) { toast.error("Please sign in to order"); navigate({ to: "/login" }); return; }
+    if (!product) return;
+    setBuying(true);
+    await clear();
+    await addItem(product.id, qty);
+    setBuying(false);
+    navigate({ to: "/checkout" });
+  };
 
   const { data: product, isLoading } = useQuery({
     queryKey: ["product", slug],
