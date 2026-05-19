@@ -15,6 +15,7 @@ export const Route = createFileRoute("/products/$slug")({ component: ProductDeta
 function ProductDetail() {
   const { slug } = Route.useParams();
   const { addItem } = useCart();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
 
