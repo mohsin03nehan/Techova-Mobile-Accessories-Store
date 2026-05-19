@@ -34,7 +34,22 @@ function ProductDetail() {
 
   const buyNow = () => {
     if (!product) return;
+    if (!user) {
+      toast.error("Please sign in to continue your purchase.");
+      navigate({ to: "/login" });
+      return;
+    }
     navigate({ to: "/checkout", search: { product: product.slug, qty } });
+  };
+
+  const handleAddToCart = () => {
+    if (!user) {
+      toast.error("Please sign in to add items to your cart.");
+      navigate({ to: "/login" });
+      return;
+    }
+    if (!product) return;
+    addItem(product.id, qty);
   };
 
   if (isLoading) return <StorefrontLayout><div className="container py-20 text-center text-muted-foreground">Loading...</div></StorefrontLayout>;
