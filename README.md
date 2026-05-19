@@ -6,14 +6,14 @@ Live site: https://techova.lovable.app
 
 ## Features
 
-- 🛍️ **Product catalog** with categories, brands, search and filtering
-- 📱 **Compatibility checker** — find accessories that fit a specific phone model
-- 🛒 **Cart & checkout** with order persistence
-- 🔐 **Authentication** (email/password) — required to buy, add to cart, or use the compatibility checker
-- 👤 **User orders** dashboard
-- 🛠️ **Admin panel** for managing products, categories, compatibility mappings, and orders
-- 🌓 **Light / dark theme**
-- ⚡ **SSR** via TanStack Start on Cloudflare Workers
+-  **Product catalog** with categories, brands, search and filtering
+-  **Compatibility checker** — find accessories that fit a specific phone model
+-  **Cart & checkout** with order persistence
+-  **Authentication** (email/password) — required to buy, add to cart, or use the compatibility checker
+-  **User orders** dashboard
+-  **Admin panel** for managing products, categories, compatibility mappings, and orders
+-  **Light / dark theme**
+-  **SSR** via TanStack Start on Cloudflare Workers
 
 ## Tech Stack
 
