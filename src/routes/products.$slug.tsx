@@ -4,15 +4,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { StorefrontLayout } from "@/components/storefront-layout";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart-context";
+import { useAuth } from "@/lib/auth-context";
 import { formatCurrency } from "@/lib/format";
 import { Smartphone, ShoppingCart, Check, Zap } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/products/$slug")({ component: ProductDetail });
 
 function ProductDetail() {
   const { slug } = Route.useParams();
   const { addItem } = useCart();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
 
@@ -31,7 +34,22 @@ function ProductDetail() {
 
   const buyNow = () => {
     if (!product) return;
+    if (!user) {
+      toast.error("Please sign in to continue your purchase.");
+      navigate({ to: "/login" });
+      return;
+    }
     navigate({ to: "/checkout", search: { product: product.slug, qty } });
+  };
+
+  const handleAddToCart = () => {
+    if (!user) {
+      toast.error("Please sign in to add items to your cart.");
+      navigate({ to: "/login" });
+      return;
+    }
+    if (!product) return;
+    addItem(product.id, qty);
   };
 
   if (isLoading) return <StorefrontLayout><div className="container py-20 text-center text-muted-foreground">Loading...</div></StorefrontLayout>;
@@ -85,7 +103,7 @@ function ProductDetail() {
                 size="lg"
                 variant="outline"
                 disabled={product.stock === 0}
-                onClick={() => addItem(product.id, qty)}
+                onClick={handleAddToCart}
               >
                 <ShoppingCart className="mr-2 h-4 w-4" /> Add to cart
               </Button>

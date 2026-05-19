@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { StorefrontLayout } from "@/components/storefront-layout";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
 import { Smartphone } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/compatibility")({ component: CompatibilityPage });
 
@@ -17,6 +19,17 @@ function CompatibilityPage() {
   const [brandId, setBrandId] = useState<string>("");
   const [modelId, setModelId] = useState<string>("");
   const [searchModelId, setSearchModelId] = useState<string>("");
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSearch = () => {
+    if (!user) {
+      toast.error("Please sign in to check compatibility.");
+      navigate({ to: "/login" });
+      return;
+    }
+    setSearchModelId(modelId);
+  };
 
   const { data: brands } = useQuery({
     queryKey: ["brands"],
@@ -75,7 +88,7 @@ function CompatibilityPage() {
           <Button
             className="mt-5 w-full gradient-hero text-primary-foreground shadow-glow"
             disabled={!modelId}
-            onClick={() => setSearchModelId(modelId)}
+            onClick={handleSearch}
           >Find compatible products</Button>
         </div>
 
