@@ -88,7 +88,7 @@ function CompatibilityPage() {
           <Button
             className="mt-5 w-full gradient-hero text-primary-foreground shadow-glow"
             disabled={!modelId}
-            onClick={() => setSearchModelId(modelId)}
+            onClick={handleSearch}
           >Find compatible products</Button>
         </div>
 
