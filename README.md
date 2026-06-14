@@ -2,7 +2,7 @@
 
 A modern e-commerce storefront for mobile phone accessories, built with TanStack Start, React 19, Tailwind CSS v4, and Lovable Cloud (Supabase) for the backend.
 
-Live site: https://techova.lovable.app
+Live site: https://techova-mobile-accessories-store-sh.vercel.app/
 
 ## Features
 
