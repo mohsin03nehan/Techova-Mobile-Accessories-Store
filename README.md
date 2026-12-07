@@ -51,17 +51,17 @@ bun install
 
 ### 3. Configure environment variables
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root (never commit this file — it is covered by `.gitignore`):
 
 ```env
-VITE_SUPABASE_URL="https://dnmcmmahyersthcwbtfy.supabase.co"
-VITE_SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRubWNtbWFoeWVyc3RoY3didGZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5ODcxNDAsImV4cCI6MjA5NDU2MzE0MH0.WMUgpkZu8yIpEakEMVfCK-tDBk9B73LfJ3K02m9wj6E"
-VITE_SUPABASE_PROJECT_ID="dnmcmmahyersthcwbtfy"
-SUPABASE_URL="https://dnmcmmahyersthcwbtfy.supabase.co"
-SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRubWNtbWFoeWVyc3RoY3didGZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5ODcxNDAsImV4cCI6MjA5NDU2MzE0MH0.WMUgpkZu8yIpEakEMVfCK-tDBk9B73LfJ3K02m9wj6E"
+VITE_SUPABASE_URL="https://your-project-id.supabase.co"
+VITE_SUPABASE_PUBLISHABLE_KEY="your-publishable-anon-key"
+VITE_SUPABASE_PROJECT_ID="your-project-id"
+SUPABASE_URL="https://your-project-id.supabase.co"
+SUPABASE_PUBLISHABLE_KEY="your-publishable-anon-key"
 ```
 
-> The same Supabase project that runs the hosted site is used — products, orders, and accounts are shared.
+> Copy the values from your own Supabase project: **Project Settings → API** in the Supabase dashboard. The server-only `SUPABASE_SERVICE_ROLE_KEY` must also be set in your deployment environment — never put it in the frontend or in any committed file.
 
 ### 4. Run the dev server
 
